@@ -14,9 +14,12 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Bookverse — Catálogo de Livros",
+  title: {
+    default: "Bookverse — Estante Digital de Livros",
+    template: "%s | Bookverse",
+  },
   description:
-    "Explore obras de ficção e conheça os autores do catálogo Bookverse.",
+    "Explore obras em destaque, conheça seus autores e pesquise livros em tempo real no catálogo Bookverse.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
