@@ -1,0 +1,9 @@
+{
+  "name": "bookverse",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.19.0",
+  "scripts": {
+    "build:shared": "pnpm --filter @bookverse/shared build"
+  }
+}
