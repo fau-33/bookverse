@@ -1,5 +1,7 @@
+import "dotenv/config";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import { pool } from "./db/index.js";
 import { bookRoutes } from "./routes/books.js";
 import { authorRoutes } from "./routes/authors.js";
 
@@ -17,6 +19,10 @@ app.get("/health", async () => {
 
 await app.register(bookRoutes);
 await app.register(authorRoutes);
+
+app.addHook("onClose", async () => {
+  await pool.end();
+});
 
 const port = Number(process.env.PORT ?? 3001);
 const host = process.env.HOST ?? "0.0.0.0";

@@ -1,6 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import type { BookWithAuthor } from "@bookverse/shared";
-import { authors, books } from "../data/seed.js";
+import { eq } from "drizzle-orm";
+import { db } from "../db/index.js";
+import { toAuthor, toBook } from "../db/mappers.js";
+import { authors, books } from "../db/schema.js";
 
 interface BookSlugParams {
   slug: string;
@@ -8,26 +11,30 @@ interface BookSlugParams {
 
 export async function bookRoutes(app: FastifyInstance): Promise<void> {
   app.get("/books", async () => {
-    return books;
+    const rows = await db.select().from(books);
+    return rows.map(toBook);
   });
 
   app.get<{ Params: BookSlugParams }>("/books/:slug", async (request, reply) => {
     const { slug } = request.params;
-    const book = books.find((item) => item.slug === slug);
 
-    if (!book) {
+    const [result] = await db
+      .select({
+        book: books,
+        author: authors,
+      })
+      .from(books)
+      .innerJoin(authors, eq(books.authorId, authors.id))
+      .where(eq(books.slug, slug))
+      .limit(1);
+
+    if (!result) {
       return reply.code(404).send({ error: "Book not found" });
     }
 
-    const author = authors.find((item) => item.id === book.authorId);
-
-    if (!author) {
-      return reply.code(404).send({ error: "Author not found" });
-    }
-
     const response: BookWithAuthor = {
-      ...book,
-      author,
+      ...toBook(result.book),
+      author: toAuthor(result.author),
     };
 
     return response;

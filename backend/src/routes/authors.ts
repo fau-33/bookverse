@@ -1,5 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import { authors } from "../data/seed.js";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "../db/index.js";
+import { toAuthor } from "../db/mappers.js";
+import { authors } from "../db/schema.js";
 
 interface AuthorIdParams {
   id: string;
@@ -7,17 +11,27 @@ interface AuthorIdParams {
 
 export async function authorRoutes(app: FastifyInstance): Promise<void> {
   app.get("/authors", async () => {
-    return authors;
+    const rows = await db.select().from(authors);
+    return rows.map(toAuthor);
   });
 
   app.get<{ Params: AuthorIdParams }>("/authors/:id", async (request, reply) => {
     const { id } = request.params;
-    const author = authors.find((item) => item.id === id);
+
+    if (!z.uuid().safeParse(id).success) {
+      return reply.code(404).send({ error: "Author not found" });
+    }
+
+    const [author] = await db
+      .select()
+      .from(authors)
+      .where(eq(authors.id, id))
+      .limit(1);
 
     if (!author) {
       return reply.code(404).send({ error: "Author not found" });
     }
 
-    return author;
+    return toAuthor(author);
   });
 }
