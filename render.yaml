@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: bookverse-api
+    env: node
+    plan: free
+    branch: main
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @bookverse/shared build && pnpm --filter @bookverse/backend build
+    startCommand: pnpm --filter @bookverse/backend start
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
