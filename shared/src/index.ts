@@ -60,3 +60,17 @@ export type Book = z.infer<typeof BookSchema>;
 export type CreateBookInput = z.infer<typeof CreateBookSchema>;
 export type UpdateBookInput = z.infer<typeof UpdateBookSchema>;
 export type BookWithAuthor = z.infer<typeof BookWithAuthorSchema>;
+
+export const ExternalBookSchema = z.object({
+  id: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  subtitle: z.string().trim().optional(),
+  authors: z.array(z.string().trim().min(1)),
+  description: z.string().trim().optional(),
+  thumbnailUrl: z.url().optional(),
+  previewUrl: z.url().optional(),
+  buyUrl: z.url().optional(),
+  publishedDate: z.string().trim().optional(),
+});
+
+export type ExternalBook = z.infer<typeof ExternalBookSchema>;

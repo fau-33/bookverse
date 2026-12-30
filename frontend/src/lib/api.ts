@@ -2,9 +2,11 @@ import {
   AuthorSchema,
   BookSchema,
   BookWithAuthorSchema,
+  ExternalBookSchema,
   type Author,
   type Book,
   type BookWithAuthor,
+  type ExternalBook,
 } from "@bookverse/shared";
 import { z } from "zod";
 
@@ -69,4 +71,27 @@ export async function getAuthors(init?: RequestInit): Promise<Author[]> {
 
   const data: unknown = await response.json();
   return z.array(AuthorSchema).parse(data);
+}
+
+export async function searchExternalBooks(
+  query: string,
+  init?: RequestInit,
+): Promise<ExternalBook[]> {
+  const trimmed = query.trim();
+
+  if (!trimmed) {
+    return [];
+  }
+
+  const response = await fetchJson(
+    `/books/search?q=${encodeURIComponent(trimmed)}`,
+    init,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to search books (HTTP ${response.status})`);
+  }
+
+  const data: unknown = await response.json();
+  return z.array(ExternalBookSchema).parse(data);
 }

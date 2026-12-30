@@ -2,6 +2,7 @@ import "dotenv/config";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { pool } from "./db/index.js";
+import { googleBooksRoutes } from "./routes/googleBooks.js";
 import { bookRoutes } from "./routes/books.js";
 import { authorRoutes } from "./routes/authors.js";
 
@@ -17,6 +18,7 @@ app.get("/health", async () => {
   return { status: "ok" };
 });
 
+await app.register(googleBooksRoutes);
 await app.register(bookRoutes);
 await app.register(authorRoutes);
 

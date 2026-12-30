@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BookSearch } from "@/components/BookSearch";
 import { getBooks } from "@/lib/api";
 
 async function BookCatalog() {
@@ -8,7 +9,7 @@ async function BookCatalog() {
 
   if (books.length === 0) {
     return (
-      <div className="py-16 text-center">
+      <div className="py-12 text-center">
         <p className="text-base text-zinc-400">
           Nenhum livro cadastrado na estante no momento.
         </p>
@@ -36,14 +37,14 @@ async function BookCatalog() {
             />
           </Link>
 
-          <h2 className="mt-6 font-serif text-2xl font-semibold text-zinc-50">
+          <h3 className="mt-6 font-serif text-2xl font-semibold text-zinc-50">
             <Link
               href={`/books/${book.slug}`}
               className="transition-colors hover:text-yellow-400"
             >
               {book.title}
             </Link>
-          </h2>
+          </h3>
 
           {book.subtitle ? (
             <p className="mt-2 font-serif text-base italic text-zinc-400">
@@ -65,7 +66,7 @@ async function BookCatalog() {
 
 function CatalogFallback() {
   return (
-    <div className="py-16 text-center">
+    <div className="py-12 text-center">
       <p className="text-sm text-zinc-400">Carregando catálogo...</p>
     </div>
   );
@@ -75,22 +76,27 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
       <header className="border-b border-zinc-800">
-        <div className="mx-auto max-w-5xl px-6 py-16 text-center sm:py-20">
+        <div className="mx-auto max-w-5xl px-6 py-14 text-center sm:py-16">
           <h1 className="font-serif text-4xl font-semibold tracking-tight text-zinc-50 sm:text-5xl">
             Bookverse
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            Estante digital de obras literárias selecionadas. Escolha um título
-            para explorar a sinopse completa e conhecer seu autor.
+            Estante digital de obras literárias selecionadas e busca em tempo
+            real pelo universo de livros.
           </p>
         </div>
       </header>
 
-      <section className="px-6 py-16 sm:py-20" aria-label="Catálogo de livros">
+      <section className="px-6 py-14 sm:py-16" aria-label="Destaques da estante">
+        <h2 className="mb-10 text-center font-serif text-2xl font-semibold text-zinc-50 sm:text-3xl">
+          Destaques da estante
+        </h2>
         <Suspense fallback={<CatalogFallback />}>
           <BookCatalog />
         </Suspense>
       </section>
+
+      <BookSearch />
     </main>
   );
 }
